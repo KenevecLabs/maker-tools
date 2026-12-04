@@ -4,7 +4,7 @@
 <b>Free, offline 3D-printing utilities.</b> Small, fast, no account, no ads, nothing uploaded.<br>
 <a href="https://github.com/KenevecLabs/maker-tools/releases/latest"><b>Download v1.0</b></a> ·
 <a href="https://keneveclabs.github.io/maker-tools/"><b>Use them in your browser</b></a> ·
-<a href="https://payhip.com/Kenevec"><b>Get Toolkit Pro</b></a>
+<a href="https://payhip.com/b/XJxLk"><b>Get Toolkit Pro</b></a>
 </p>
 
 ---
@@ -52,7 +52,7 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 | All tools in one window, data saved on your computer | | ✅ |
 | Free updates as new tools are added | ✅ | ✅ |
 
-<p align="center"><a href="https://payhip.com/Kenevec"><b>→ Get Kenevec Maker Toolkit Pro</b></a></p>
+<p align="center"><a href="https://payhip.com/b/XJxLk"><b>→ Get Kenevec Maker Toolkit Pro</b></a></p>
 
 ## Screenshots
 
@@ -68,7 +68,7 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 
 ## More from Kenevec
 
-[Payhip store](https://payhip.com/Kenevec) · [Kenevec Arcade on itch.io](https://keneveclabs.itch.io) · [@KenevecLabs on GitHub](https://github.com/KenevecLabs)
+[Payhip store](https://payhip.com/Kenevec) · [Toolkit Pro on itch.io](https://keneveclabs.itch.io/maker-toolkit-pro) · [Kenevec Arcade on itch.io](https://keneveclabs.itch.io) · [@KenevecLabs on GitHub](https://github.com/KenevecLabs)
 
 ## Licence
 
