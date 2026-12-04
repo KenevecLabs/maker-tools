@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filament Spool Remaining Estimator · Kenevec</title>
+<meta name="description" content="Free tool: weigh your spool, get grams and metres of filament left, and check if it's enough for your next print.">
+<style>
+/* VOICE: a precise workshop instrument (sister of the Kenevec Price + Fit calculators).
+   PICTURE: a spool seen side-on, its filament ring filling to what's left; the verdict for the next print beside it.
+   LAYOUT: inputs left, sticky result right; result-first on phones. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:66ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;padding:22px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:44px;text-align:left}
+.chip span{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.chip[aria-pressed="true"]{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset;background:#0d1a24}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(34px,5vw,52px);color:var(--am);line-height:1;margin:4px 0 2px;white-space:nowrap}
+.sub{color:var(--mut);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.fig{background:#0a0f16;border:1px solid #1e2a38;border-radius:10px;padding:10px}
+.fig b{display:block;font-family:Orbitron,system-ui;font-size:18px;white-space:nowrap}
+.verdict{border-radius:10px;padding:12px;font-weight:700;font-size:17px;margin-top:6px}
+.ok{background:#0f2a1f;border:1px solid #1f6b4a;color:var(--gr)}.tight{background:#2a230f;border:1px solid #6b561f;color:var(--am)}.no{background:#2a1212;border:1px solid #6b1f1f;color:var(--rd)}
+svg{width:100%;height:auto;display:block;margin:4px 0}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:var(--cy)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}}
+@media (prefers-reduced-motion:reduce){#ring{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Filament <b>Spool</b> Estimator</h1>
+  <p class="lede">Put the spool on a kitchen scale, pick the spool type and material, and see exactly how much filament is left, and whether it's enough for your next print.</p>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <fieldset><legend>1 · WEIGH IT</legend>
+      <div class="g">
+        <label>Spool + filament on the scale (g)<input id="w" type="number" min="0" step="1" value="610"></label>
+        <label>Filament diameter (mm)<select id="dia"><option value="1.75" selected>1.75</option><option value="2.85">2.85</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>2 · EMPTY SPOOL</legend>
+      <div class="chips" id="spools"></div>
+      <label style="margin-top:10px">Empty spool weight (g)<input id="empty" type="number" min="0" step="1" value="230"></label>
+    </fieldset>
+    <fieldset><legend>3 · MATERIAL</legend>
+      <div class="g">
+        <label>Material<select id="mat"></select></label>
+        <label>Density (g/cm³)<input id="rho" type="number" min="0.5" max="3" step="0.01" value="1.24"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>4 · NEXT PRINT (optional)</legend>
+      <div class="g">
+        <label>Grams the slicer says it needs<input id="need" type="number" min="0" step="1" placeholder="e.g. 85"></label>
+        <label>Safety margin<select id="margin"><option value="0.05">5 %</option><option value="0.1" selected>10 %</option><option value="0.2">20 %</option></select></label>
+      </div>
+    </fieldset>
+    <p class="note">Empty-spool weights vary by brand: the presets are typical values. For an exact number, weigh one empty spool once and type it in.</p>
+  </div>
+
+  <div class="panel res" aria-live="polite">
+    <div class="k">Filament left</div>
+    <div class="big" id="g">380 g</div>
+    <div class="sub" id="m"></div>
+    <svg viewBox="0 0 320 170" role="img" aria-label="Spool fill level">
+      <circle cx="110" cy="85" r="78" fill="#0a0f16" stroke="#2a3a4c" stroke-width="2"/>
+      <circle id="ring" cx="110" cy="85" r="52" fill="none" stroke="#FFB547" stroke-width="40" stroke-dasharray="0 400" transform="rotate(-90 110 85)" style="transition:stroke-dasharray .4s"/>
+      <circle cx="110" cy="85" r="30" fill="#0E131B" stroke="#3BE3FF" stroke-width="2"/>
+      <circle cx="110" cy="85" r="9" fill="#07090D" stroke="#3BE3FF" stroke-width="1.5"/>
+      <text id="pct" x="250" y="80" fill="#FFB547" font-family="Orbitron, system-ui, sans-serif" font-size="26" text-anchor="middle">38%</text>
+      <text x="250" y="102" fill="#8A97A8" font-family="Rajdhani, system-ui, sans-serif" font-size="14" text-anchor="middle">of a 1 kg spool</text>
+    </svg>
+    <div class="figs">
+      <div class="fig"><span class="k">Metres</span><b id="len">127</b></div>
+      <div class="fig"><span class="k">Material</span><b id="matn">PLA</b></div>
+      <div class="fig"><span class="k">Spool</span><b id="spn">Plastic</b></div>
+    </div>
+    <div id="verdict"></div>
+  </div>
+</div>
+<footer>
+  Made by <b>Kenevec</b>: engineered, not just designed. More free tools: 3D Print Price Calculator (in Toolkit Pro) · <a href="https://keneveclabs.github.io/maker-tools/fit-calculator.html">Tolerance &amp; Fit Calculator</a> · <a href="https://github.com/KenevecLabs/maker-tools">all Kenevec maker tools</a>. Typical values for estimating (AI-assisted, human-checked); always weigh to be sure.
+</footer>
+<div style="max-width:1240px;margin:0 auto 28px;padding:0 max(5vw,16px)"><div style="border:1px solid #FFB547;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#121925">
+<div style="color:#e6edf3;font-size:15px"><b style="font-family:Orbitron,system-ui;color:#FFB547;letter-spacing:.06em">LITE</b>&nbsp; This free version is yours to keep. <b>Kenevec Maker Toolkit Pro</b> adds a full spool inventory with low-filament alerts and per-job cost, plus all 5 tools (and the Price Calculator) in one app.</div>
+<a href="https://payhip.com/Kenevec" style="font-family:Orbitron,system-ui;font-weight:800;font-size:13px;letter-spacing:.06em;color:#05070b;background:#FFB547;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap">GET PRO &gt;</a></div></div>
+<script>
+{
+const SPOOLS = [
+  {k:"plastic", n:"Plastic 1 kg", s:"typical ~230 g", g:230},
+  {k:"cardboard", n:"Cardboard 1 kg", s:"typical ~150 g", g:150},
+  {k:"refill", n:"Refill / spool-less", s:"0 g", g:0},
+  {k:"small", n:"Small 250–500 g", s:"typical ~110 g", g:110},
+  {k:"big", n:"Large 3 kg", s:"typical ~650 g", g:650},
+  {k:"custom", n:"I weighed mine", s:"type it below", g:null},
+];
+const MATS = [["PLA",1.24],["PETG",1.27],["ABS",1.04],["ASA",1.07],["TPU",1.21],["Nylon / PA",1.14],["PC",1.20],["PLA-CF / PETG-CF",1.30]];
+let sp = "plastic";
+const $ = (id) => document.getElementById(id);
+$("spools").innerHTML = SPOOLS.map((x) => `<button class="chip" data-k="${x.k}" aria-pressed="${x.k === sp}">${x.n}<span>${x.s}</span></button>`).join("");
+$("mat").innerHTML = MATS.map(([n, r]) => `<option value="${r}">${n}</option>`).join("");
+$("spools").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return; sp = b.dataset.k;
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.k === sp));
+  const S = SPOOLS.find((x) => x.k === sp); if (S.g !== null) $("empty").value = S.g; else $("empty").focus();
+  calc();
+});
+$("mat").addEventListener("input", () => { $("rho").value = $("mat").value; calc(); });
+["w", "dia", "empty", "rho", "need", "margin"].forEach((id) => $(id).addEventListener("input", calc));
+$("empty").addEventListener("input", () => { const S = SPOOLS.find((x) => x.g === +$("empty").value); sp = S ? S.k : "custom"; document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.k === sp)); });
+
+function calc() {
+  const w = +$("w").value || 0, empty = +$("empty").value || 0, rho = +$("rho").value || 1.24, d = +$("dia").value;
+  const g = Math.max(0, w - empty);
+  const area = Math.PI * (d / 2) ** 2;                    // mm²
+  const metres = (g / rho) * 1000 / area / 1000;          // g → cm³ → mm³ → mm of filament → m
+  $("g").textContent = Math.round(g) + " g";
+  $("m").textContent = `${Math.round(metres)} m of ${d} mm filament · ${$("mat").selectedOptions[0].text}`;
+  $("len").textContent = Math.round(metres); $("matn").textContent = $("mat").selectedOptions[0].text.split(" ")[0];
+  $("spn").textContent = (SPOOLS.find((x) => x.k === sp) || {n: "Custom"}).n.split(" ")[0];
+  const frac = Math.min(1, g / 1000), circ = 2 * Math.PI * 52;
+  $("ring").setAttribute("stroke-dasharray", `${(frac * circ).toFixed(1)} ${circ.toFixed(1)}`);
+  $("pct").textContent = Math.round(frac * 100) + "%";
+  const need = +$("need").value, mg = +$("margin").value;
+  let v = "";
+  if (w && w < empty) v = `<div class="verdict no">The scale reads less than the empty spool. Check the spool type or weigh an empty one.</div>`;
+  else if (need > 0) {
+    const req = need * (1 + mg);
+    if (g >= req) v = `<div class="verdict ok">Enough for this print, with ${Math.round(g - need)} g to spare.</div>`;
+    else if (g >= need) v = `<div class="verdict tight">Technically enough, but under your ${Math.round(mg * 100)} % margin (${Math.round(g - need)} g spare). Risky for a long print.</div>`;
+    else v = `<div class="verdict no">Not enough: short by ${Math.round(need - g)} g. Swap spools or plan a filament change mid-print.</div>`;
+  }
+  $("verdict").innerHTML = v;
+}
+calc();
+}
+</script>
+</body>
+</html>

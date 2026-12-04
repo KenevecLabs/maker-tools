@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filament Drying Guide · Kenevec</title>
+<meta name="description" content="Free filament drying guide: pick your material and room humidity to get the dryer temperature and time, whether to dry before printing, and how to store it. Values from Prusa and Bambu Lab published tables.">
+<style>
+/* VOICE: a precise workshop instrument (sister of the Kenevec Fit and Price calculators).
+   PICTURE: a dryer readout (temp + time) with a yes/no verdict and a humidity gauge.
+   LAYOUT: inputs left, sticky result right; result-first on phones. Runs offline. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:70ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;padding:22px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--cy)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:8px}
+.mat{text-align:left;font:inherit;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px}
+.mat b{display:block;font-size:16px}.mat span{font-size:12px;color:var(--mut)}
+.mat[aria-pressed="true"]{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset;background:#0d1a24}
+.checks{display:grid;gap:6px}.checks label{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px}
+.checks input{width:20px;min-height:20px;accent-color:var(--am)}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.verdict{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:4px 0 6px}
+.ok{color:var(--gr)}.warn{color:var(--am)}.bad{color:var(--rd)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.fig{background:#0a0f16;border:1px solid #1e2a38;border-radius:10px;padding:10px}
+.fig b{display:block;font-family:Orbitron,system-ui;font-size:clamp(20px,3vw,28px);color:var(--am)}
+.fig small{color:var(--mut)}
+.gauge{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--gr) 0 20%,#9be37a 20% 40%,var(--am) 40% 60%,var(--rd) 60%);position:relative;margin:8px 0 2px}
+.gauge i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+ul.tips{margin:10px 0 0;padding-left:18px;color:#c9d6e2;font-size:15px}ul.tips li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #1e2a38}th{color:var(--mut);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:var(--cy)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Filament <b>Drying</b> Guide</h1>
+  <p class="lede">Pick your material, tell it how humid your room is and how long the spool has been out, and get the dryer temperature and time, a straight answer on whether to dry before printing, and how to store it after. Numbers come from Prusa's and Bambu Lab's published drying tables (sources below), not guesses.</p>
+</div>
+<div class="wrap">
+  <section class="panel">
+    <fieldset><legend>1 · MATERIAL</legend><div class="mats" id="mats"></div></fieldset>
+    <fieldset>
+      <legend>2 · YOUR ROOM &amp; SPOOL</legend>
+      <div class="g">
+        <label>Room humidity: <span id="rhv">50 %</span><input id="rh" type="range" min="15" max="90" step="5" value="50"></label>
+        <label>Spool has been out of a dry box/bag for
+          <select id="out"><option value="0">less than a day (or brand new, sealed)</option><option value="1">1–3 days</option><option value="2">about a week</option><option value="3">weeks or more</option></select></label>
+        <label>Your dryer's max temperature (°C)
+          <input id="max" type="number" min="40" max="150" step="5" value="70"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>3 · ANY OF THESE WHILE PRINTING?</legend>
+      <div class="checks">
+        <label><input type="checkbox" id="s1"> popping or hissing at the nozzle, little bubbles</label>
+        <label><input type="checkbox" id="s2"> much more stringing than usual</label>
+        <label><input type="checkbox" id="s3"> rough, fuzzy or weak-looking surface, poor layer bonding</label>
+        <label><input type="checkbox" id="s4"> filament snaps when bent (brittle)</label>
+      </div>
+    </fieldset>
+  </section>
+  <section class="panel res" aria-live="polite">
+    <div class="k">Dry it before printing?</div>
+    <div class="verdict" id="verdict">–</div>
+    <div id="why" class="note" style="margin-top:0"></div>
+    <div class="figs">
+      <div class="fig"><span class="k">dryer temperature</span><b id="temp">–</b><small id="tempsrc"></small></div>
+      <div class="fig"><span class="k">drying time</span><b id="time">–</b><small id="timesrc"></small></div>
+    </div>
+    <div class="k">Room humidity vs. what this material likes</div>
+    <div class="gauge"><i id="gi" style="left:50%"></i></div>
+    <div class="gl"><span>0 %</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100 %</span></div>
+    <div class="k" style="margin-top:14px">Do this</div>
+    <ul class="tips" id="tips"></ul>
+    <div class="k" style="margin-top:14px">What the sources say</div>
+    <table><thead><tr><th>Source</th><th>Temp</th><th>Time</th></tr></thead><tbody id="src"></tbody></table>
+  </section>
+</div>
+<footer>
+  <b>Sources</b> (checked 2026-12-03): Prusa Knowledge Base, "Drying filament" (Prusament table) <a href="https://help.prusa3d.com/article/drying-filament_332086">help.prusa3d.com</a> ·
+  Bambu Lab Wiki, "Dry filament" (forced-air oven column, humidity notes) <a href="https://wiki.bambulab.com/en/filament-acc/filament/dry-filament">wiki.bambulab.com</a>.
+  Always check your own spool's label or the maker's data sheet first: brands differ. Never dry filament in a kitchen oven or microwave. Dryer times are for a spool in a filament dryer or forced-air oven.<br>
+  More free maker tools from Kenevec at <a href="https://github.com/KenevecLabs/maker-tools">github.com/KenevecLabs/maker-tools</a>: Tolerance &amp; Fit Calculator · Spool Estimator · Bed Mesh Heatmap. Made by Kenevec with an AI-assisted workflow, checked by a human.
+</footer>
+<div style="max-width:1240px;margin:0 auto 28px;padding:0 max(5vw,16px)"><div style="border:1px solid #FFB547;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#121925">
+<div style="color:#e6edf3;font-size:15px"><b style="font-family:Orbitron,system-ui;color:#FFB547;letter-spacing:.06em">LITE</b>&nbsp; This free version is yours to keep. <b>Kenevec Maker Toolkit Pro</b> adds extra materials, your own presets and a built-in drying timer, plus all 5 tools (and the Price Calculator) in one app.</div>
+<a href="https://payhip.com/Kenevec" style="font-family:Orbitron,system-ui;font-weight:800;font-size:13px;letter-spacing:.06em;color:#05070b;background:#FFB547;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap">GET PRO &gt;</a></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+// sens: how fast it picks up water (1 low .. 4 very high). need: Bambu "Requirement" column. P = Prusa table, B = Bambu oven column (as written).
+const M = {
+  PLA:  { n: "PLA", d: "everyday", sens: 1, need: "recommended", P: [45, 45, "6 h"], B: [50, 60, "8 h"], lo: 45, hi: 55, t: "6–8 h" },
+  PETG: { n: "PETG", d: "tough, glossy", sens: 2, need: "recommended", P: [55, 55, "6 h"], B: [60, 70, "8 h"], lo: 55, hi: 65, t: "6–8 h" },
+  TPU:  { n: "TPU", d: "flexible", sens: 3, need: "required", P: [60, 60, "4–6 h"], B: [65, 75, "8 h"], lo: 60, hi: 70, t: "4–8 h" },
+  ABS:  { n: "ABS / ASA", d: "heat-resistant", sens: 2, need: "recommended", P: [80, 80, "4 h (ASA)"], B: [75, 85, "8 h"], lo: 75, hi: 85, t: "4–8 h" },
+  PA:   { n: "Nylon (PA)", d: "very thirsty", sens: 4, need: "required", P: null, B: [75, 85, "8–12 h"], lo: 75, hi: 85, t: "8–12 h" },
+  PC:   { n: "PC", d: "polycarbonate", sens: 3, need: "required", P: [85, 85, "5 h (PC Blend)"], B: [75, 85, "8 h"], lo: 75, hi: 85, t: "5–8 h" },
+  PVA:  { n: "PVA / BVOH", d: "water-soluble", sens: 4, need: "required", P: null, B: [75, 85, "8–12 h"], lo: 75, hi: 85, t: "8–12 h" },
+};
+let cur = "PLA";
+$("mats").innerHTML = Object.entries(M).map(([k, v]) => `<button class="mat" data-k="${k}" aria-pressed="${k === cur}"><b>${v.n}</b><span>${v.d}</span></button>`).join("");
+document.querySelectorAll(".mat").forEach((b) => b.onclick = () => { cur = b.dataset.k; document.querySelectorAll(".mat").forEach((x) => x.setAttribute("aria-pressed", x === b)); calc(); });
+function calc() {
+  const m = M[cur], rh = +$("rh").value, out = +$("out").value, max = +$("max").value || 0;
+  const sym = ["s1", "s2", "s3", "s4"].filter((id) => $(id).checked).length;
+  $("rhv").textContent = rh + " %"; $("gi").style.left = rh + "%";
+  // exposure score: material sensitivity x humidity x time out
+  const hum = rh < 30 ? 0 : rh < 45 ? 1 : rh < 60 ? 2 : 3;
+  const score = m.sens * (1 + hum) * (1 + out);
+  let v, cls, why;
+  if (sym) { v = "YES: dry it now"; cls = "bad"; why = "Those symptoms are the classic signs of wet filament. Dry it, then print a test piece."; }
+  else if (m.need === "required" && out >= 1) { v = "YES"; cls = "bad"; why = `${m.n} soaks up water fast. Bambu Lab lists drying as <b>required</b> for it, and yours has been out for a while.`; }
+  else if (m.need === "required") { v = "YES, unless fresh from a sealed bag"; cls = "warn"; why = `${m.n} is one of the thirsty ones (drying listed as required). A brand-new sealed spool is usually fine for its first print.`; }
+  else if (score >= 12) { v = "YES"; cls = "bad"; why = `Humid room plus time out adds up, even for ${m.n}.`; }
+  else if (score >= 6) { v = "PROBABLY: dry if quality matters"; cls = "warn"; why = `Not urgent, but drying ${m.n} now will cut stringing and give cleaner surfaces.`; }
+  else { v = "NO, print away"; cls = "ok"; why = `${m.n} in a dry room for a short time is fine. Store it dry after.`; }
+  $("verdict").textContent = v; $("verdict").className = "verdict " + cls; $("why").innerHTML = why;
+  const lo = m.lo, hi = Math.min(m.hi, max || m.hi);
+  $("temp").textContent = max && max < m.lo ? `max ${max} °C` : `${lo}–${hi} °C`;
+  $("tempsrc").textContent = max && max < m.lo ? `your dryer can't reach ${m.lo} °C: run it at max and double the time` : "use the low end on thin or cheap spools";
+  $("time").textContent = m.t; $("timesrc").textContent = cur === "PLA" ? "turn the spool over halfway (Bambu)" : "longer if it's been out for weeks";
+  const tips = [];
+  if (cur === "PLA") tips.push("Don't go hotter than about 55–60 °C for PLA in a spool dryer: it softens and the spool can fuse.");
+  tips.push("Skip the kitchen oven and microwave: Bambu Lab advises against both, and Prusa warns about ovens that can't hold low temperatures. A filament dryer or a forced-air oven that holds a steady low temperature is the safe way.");
+  tips.push("Over-drying is a thing (Prusa): stick to the recommended times rather than leaving it overnight at high heat.");
+  tips.push(rh >= 45 ? `Your room is about ${rh} % RH. Bambu Lab notes that at ~55 % RH freshly dried filament can start picking up moisture within roughly 2–12 hours, so print from a dry box if you can.` : "Your room is fairly dry: a dried spool should stay good for a few days in the open.");
+  tips.push("Store dried spools in a sealed box or bag with desiccant, aiming for under 20 % RH (Bambu Lab), and keep a cheap hygrometer in the box.");
+  if (m.sens >= 3) tips.push(`For ${m.n}, print straight from the dryer or a dry box with a feed-through if you can.`);
+  $("tips").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+  const fmt = (a) => a ? `${a[0] === a[1] ? a[0] : a[0] + "–" + a[1]} °C` : "not listed";
+  $("src").innerHTML = `<tr><td>Prusa (Prusament)</td><td>${fmt(m.P)}</td><td>${m.P ? m.P[2] : "–"}</td></tr><tr><td>Bambu Lab (forced-air oven)</td><td>${fmt(m.B)}</td><td>${m.B[2]}</td></tr>`;
+}
+["rh", "out", "max", "s1", "s2", "s3", "s4"].forEach((id) => $(id).addEventListener("input", calc));
+calc();
+</script>
+</body>
+</html>

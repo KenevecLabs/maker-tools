@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bed Mesh Heatmap · Kenevec</title>
+<meta name="description" content="Free bed mesh heatmap: paste the mesh your 3D printer prints (Klipper or Marlin) and see a colour map, a 3D tilt view, the range, and which bed screw to turn.">
+<style>
+/* VOICE: a precise workshop instrument (sister of the Kenevec Fit and Price calculators).
+   PICTURE: the bed as a colour map, beside a tilted 3D surface and per-corner screw advice.
+   LAYOUT: paste + settings left, sticky result right; result-first on phones. Runs offline, nothing uploads. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:70ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+textarea,input,select{font:inherit;font-size:15px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px;min-height:220px;resize:vertical;white-space:pre}
+textarea:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:inherit;font-weight:600;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+button.pri{border-color:var(--cy);color:var(--cy)}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.fig{background:#0a0f16;border:1px solid #1e2a38;border-radius:10px;padding:10px}
+.fig b{display:block;font-family:Orbitron,system-ui;font-size:17px;white-space:nowrap}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+canvas{width:100%;height:auto;display:block;background:#0a0f16;border:1px solid #1e2a38;border-radius:10px}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:6px 0 0}
+.scale i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b6cff,#3BE3FF,#4CF2A0,#FFB547,#ff6b6b)}
+ul.tips{margin:10px 0 0;padding-left:18px;color:#c9d6e2;font-size:15px}ul.tips li{margin:4px 0}
+.ok{color:var(--gr)}.warn{color:var(--am)}.bad{color:var(--rd)}
+.err{color:var(--rd);font-size:14px;min-height:1.2em}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:var(--cy)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}.views{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Bed Mesh <b>Heatmap</b></h1>
+  <p class="lede">Paste the mesh your printer prints, see where the bed is high and low, and get plain advice for which corner screw to turn. Works with Klipper (<code>BED_MESH_OUTPUT</code>) and Marlin (<code>G29 T</code> / <code>M420 V</code>). Everything runs in your browser; nothing is uploaded.</p>
+</div>
+<div class="wrap">
+  <section class="panel">
+    <fieldset>
+      <legend>1 · PASTE YOUR MESH</legend>
+      <textarea id="src" spellcheck="false" aria-label="Mesh text"></textarea>
+      <div class="btns"><button class="pri" id="go">Draw it</button><button id="exK">Klipper example</button><button id="exM">Marlin example</button><button id="clr">Clear</button></div>
+      <div class="err" id="err" role="status"></div>
+    </fieldset>
+    <fieldset>
+      <legend>2 · HOW YOUR BED IS SET UP</legend>
+      <div class="g">
+        <label>First row in the text is the
+          <select id="order"><option value="auto">auto-detect</option><option value="front">front of the bed</option><option value="back">back of the bed</option></select></label>
+        <label>Bed screws
+          <select id="screw"><option value="0.5">M3 (0.5 mm / turn)</option><option value="0.7">M4 (0.7 mm / turn)</option><option value="0.8">M5 (0.8 mm / turn)</option><option value="0">no screws (auto-level only)</option></select></label>
+        <label>Turning a knob clockwise (from below)
+          <select id="dir"><option value="up">raises that corner</option><option value="down">lowers that corner</option></select></label>
+        <label>Good-enough range (mm)
+          <input id="tol" type="number" step="0.01" min="0.01" value="0.10"></label>
+      </div>
+      <p class="note">Not sure about the screw direction? Turn one knob a quarter turn and re-run the mesh: if that corner number went up, clockwise raises it.</p>
+    </fieldset>
+  </section>
+  <section class="panel res" aria-live="polite">
+    <div class="k">Mesh range (max − min)</div>
+    <div class="big" id="range">–</div>
+    <div class="sub" id="verdict">Paste a mesh or load an example.</div>
+    <div class="figs">
+      <div class="fig"><span class="k">highest</span><b id="hi">–</b></div>
+      <div class="fig"><span class="k">lowest</span><b id="lo">–</b></div>
+      <div class="fig"><span class="k">grid</span><b id="grid">–</b></div>
+    </div>
+    <div class="views">
+      <div><canvas id="heat" width="520" height="520" aria-label="Heatmap of the bed, back at the top"></canvas><div class="scale"><span>low</span><i></i><span>high</span></div></div>
+      <div><canvas id="iso" width="520" height="520" aria-label="3D tilt view of the bed surface"></canvas><div class="scale"><span>3D view, height × 60, front at the bottom</span></div></div>
+    </div>
+    <div class="k" style="margin-top:14px">What to do</div>
+    <ul class="tips" id="tips"></ul>
+  </section>
+</div>
+<footer>
+  More free maker tools from Kenevec at <a href="https://github.com/KenevecLabs/maker-tools">github.com/KenevecLabs/maker-tools</a>: Tolerance &amp; Fit Calculator · Spool Estimator · Filament Drying Guide.<br>
+  Advice assumes a 4-screw bed with screws near the corners; 3-point beds: use the two nearest corners. Always re-mesh after adjusting. Made by Kenevec with an AI-assisted workflow, checked by a human.
+</footer>
+<div style="max-width:1240px;margin:0 auto 28px;padding:0 max(5vw,16px)"><div style="border:1px solid #FFB547;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#121925">
+<div style="color:#e6edf3;font-size:15px"><b style="font-family:Orbitron,system-ui;color:#FFB547;letter-spacing:.06em">LITE</b>&nbsp; This free version is yours to keep. <b>Kenevec Maker Toolkit Pro</b> adds save every mesh and compare before/after, a guided levelling walkthrough and a printable report, plus all 5 tools (and the Price Calculator) in one app.</div>
+<a href="https://payhip.com/Kenevec" style="font-family:Orbitron,system-ui;font-weight:800;font-size:13px;letter-spacing:.06em;color:#05070b;background:#FFB547;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap">GET PRO &gt;</a></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const EX_K = `// Klipper BED_MESH_OUTPUT
+// probed_matrix (first row = front, y min)
+Probed Matrix:
+ 0.112500 0.075000 0.047500 0.040000 0.067500
+ 0.082500 0.042500 0.012500 0.005000 0.030000
+ 0.060000 0.020000 0.000000 -0.012500 0.010000
+ 0.045000 0.005000 -0.017500 -0.030000 -0.005000
+ 0.052500 0.012500 -0.010000 -0.022500 0.002500`;
+const EX_M = `Bilinear Leveling Grid:
+      0      1      2      3      4
+ 4 +0.060 +0.032 +0.010 -0.005 -0.018
+ 3 +0.071 +0.041 +0.015 +0.002 -0.012
+ 2 +0.090 +0.055 +0.022 +0.008 -0.004
+ 1 +0.118 +0.074 +0.035 +0.020 +0.006
+ 0 +0.152 +0.101 +0.060 +0.031 +0.015`;
+function parse(txt) {
+  const rows = []; const idx = [];
+  for (let line of txt.split(/\r?\n/)) {
+    if (/^\s*(\/\/|#|;)/.test(line)) continue;
+    line = line.replace(/^\s*Recv:\s*/i, "").replace(/\|/g, " ");
+    const nums = line.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/gi);
+    if (!nums || nums.length < 3) continue;
+    let vals = nums.map(Number);
+    const hasDecimals = nums.slice(1).some((n) => n.includes("."));
+    if (!nums[0].includes(".") && hasDecimals) { idx.push(vals[0]); vals = vals.slice(1); }   // leading row index (Marlin)
+    else if (nums.every((n) => !n.includes("."))) continue;                                     // header row 0 1 2 3
+    rows.push(vals);
+  }
+  if (rows.length < 2) throw new Error("Couldn't find a mesh: paste at least 2 rows of numbers.");
+  const n = rows[0].length;
+  const good = rows.filter((r) => r.length === n);
+  if (good.length < 2 || good.length < rows.length * 0.6) throw new Error("Rows have different lengths. Paste just the mesh table.");
+  return { m: good, idx };
+}
+function colour(t) {   // 0..1 -> blue, cyan, green, amber, red
+  const st = [[43,108,255],[59,227,255],[76,242,160],[255,181,71],[255,107,107]];
+  t = Math.max(0, Math.min(1, t)) * 4; const i = Math.min(3, Math.floor(t)), f = t - i;
+  return `rgb(${st[i].map((c, k) => Math.round(c + (st[i + 1][k] - c) * f)).join(",")})`;
+}
+function run() {
+  $("err").textContent = "";
+  let p; try { p = parse($("src").value); } catch (e) { $("err").textContent = e.message; return; }
+  let m = p.m.map((r) => r.slice());
+  let order = $("order").value;
+  if (order === "auto") order = p.idx.length > 1 && p.idx[0] > p.idx[p.idx.length - 1] ? "back" : "front";
+  if (order === "front") m = m.slice().reverse();      // internal: row 0 = back (top of the picture)
+  const R = m.length, C = m[0].length, flat = m.flat();
+  const hi = Math.max(...flat), lo = Math.min(...flat), rg = hi - lo, mean = flat.reduce((a, b) => a + b, 0) / flat.length;
+  const tol = +$("tol").value || 0.1;
+  $("range").textContent = rg.toFixed(3) + " mm";
+  $("range").className = "big " + (rg <= tol ? "ok" : rg <= tol * 2 ? "warn" : "bad");
+  $("verdict").textContent = rg <= tol ? "Flat enough: mesh compensation handles this easily." : rg <= tol * 2 ? "Usable, but a small screw adjustment will help first layers." : "Worth levelling the screws before you trust the mesh.";
+  $("hi").textContent = (hi >= 0 ? "+" : "") + hi.toFixed(3); $("lo").textContent = (lo >= 0 ? "+" : "") + lo.toFixed(3); $("grid").textContent = C + " × " + R;
+  heat(m, lo, rg); iso(m, lo, rg); advice(m, mean, rg, tol, order);
+}
+function heat(m, lo, rg) {
+  const cv = $("heat"), x = cv.getContext("2d"), W = cv.width, H = cv.height, R = m.length, C = m[0].length, pad = 34;
+  x.clearRect(0, 0, W, H); const cw = (W - 2 * pad) / C, ch = (H - 2 * pad) / R;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const v = m[r][c]; x.fillStyle = colour(rg ? (v - lo) / rg : 0.5); x.fillRect(pad + c * cw, pad + r * ch, cw - 2, ch - 2);
+    x.fillStyle = "#07090D"; x.font = `600 ${Math.max(10, Math.min(16, cw / 4))}px Rajdhani, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+    if (cw > 34) x.fillText((v >= 0 ? "+" : "") + v.toFixed(2), pad + c * cw + cw / 2 - 1, pad + r * ch + ch / 2);
+  }
+  x.fillStyle = "#8A97A8"; x.font = "600 15px Rajdhani, sans-serif"; x.textAlign = "center";
+  x.fillText("BACK", W / 2, 18); x.fillText("FRONT", W / 2, H - 12);
+  x.save(); x.translate(14, H / 2); x.rotate(-Math.PI / 2); x.fillText("LEFT", 0, 0); x.restore();
+  x.save(); x.translate(W - 12, H / 2); x.rotate(Math.PI / 2); x.fillText("RIGHT", 0, 0); x.restore();
+}
+function iso(m, lo, rg) {
+  const cv = $("iso"), x = cv.getContext("2d"), W = cv.width, H = cv.height, R = m.length, C = m[0].length;
+  x.clearRect(0, 0, W, H);
+  const S = 300 / Math.max(R, C), ex = 60 * 3;   // height exaggeration in px per mm
+  const P = (r, c) => { const gx = c - (C - 1) / 2, gy = (R - 1) / 2 - r, z = m[r][c] - (lo + rg / 2);
+    return [W / 2 + (gx - gy) * S * 0.87, H / 2 + 40 - (gx + gy) * S * 0.5 - z * ex]; };
+  const quads = [];
+  for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) quads.push([r, c, (r + c)]);
+  quads.sort((a, b) => a[2] - b[2]);   // paint back-to-front
+  for (const [r, c] of quads) {
+    const v = (m[r][c] + m[r + 1][c] + m[r][c + 1] + m[r + 1][c + 1]) / 4, pts = [P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)];
+    x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath();
+    x.fillStyle = colour(rg ? (v - lo) / rg : 0.5); x.globalAlpha = 0.92; x.fill(); x.globalAlpha = 1; x.strokeStyle = "#07090D"; x.lineWidth = 1; x.stroke();
+  }
+  x.fillStyle = "#8A97A8"; x.font = "600 14px Rajdhani, sans-serif"; x.textAlign = "center";
+  const f = P(R - 1, Math.floor(C / 2)); x.fillText("FRONT", f[0] - 30, Math.min(H - 8, f[1] + 34));
+}
+function advice(m, mean, rg, tol, order) {
+  const R = m.length, C = m[0].length, pitch = +$("screw").value, cwRaises = $("dir").value === "up";
+  const corners = [["back-left", m[0][0]], ["back-right", m[0][C - 1]], ["front-left", m[R - 1][0]], ["front-right", m[R - 1][C - 1]]];
+  const ref = corners.reduce((a, b) => a + b[1], 0) / 4;
+  const tips = [];
+  if (pitch === 0) tips.push("No screws: run your printer's auto-level / mesh again with the bed hot (same temperature you print at), then check the Z-offset with a first-layer test.");
+  else {
+    const fr = (t) => { const q = Math.round(t * 8) / 8; if (q < 0.125) return null; const w = Math.floor(q), r = q - w; const fx = { 0: "", 0.125: "1/8", 0.25: "1/4", 0.375: "3/8", 0.5: "1/2", 0.625: "5/8", 0.75: "3/4", 0.875: "7/8" }[r];
+      return (w ? w + (fx ? " " + fx : "") : fx) + " turn"; };
+    let any = false;
+    for (const [name, v] of corners) {
+      const d = v - ref; if (Math.abs(d) < Math.max(0.02, tol / 4)) continue;
+      const turns = fr(Math.abs(d) / pitch); if (!turns) continue; any = true;
+      const needLower = d > 0; const cw = needLower ? !cwRaises : cwRaises;
+      tips.push(`<b>${name}</b> is ${needLower ? "high" : "low"} by ${Math.abs(d).toFixed(2)} mm → turn its knob about <b>${turns} ${cw ? "clockwise" : "counter-clockwise"}</b> (from below) to ${needLower ? "lower" : "raise"} it.`);
+    }
+    if (!any) tips.push("Corners are within a hair of each other: leave the screws alone.");
+  }
+  // shape hints
+  const centre = m[Math.floor(R / 2)][Math.floor(C / 2)], edgeMean = (m[0].concat(m[R - 1])).reduce((a, b) => a + b, 0) / (2 * C);
+  if (centre - edgeMean > 0.06) tips.push("The middle is higher than the edges (a dome). Screws can't fix this; it's normal for heated beds. Keep mesh levelling on and let the bed heat-soak 5 minutes before meshing.");
+  else if (edgeMean - centre > 0.06) tips.push("The middle is lower than the edges (a bowl). Screws can't fix this; keep the mesh on. A large bowl can mean a warped plate or loose bed mount.");
+  const left = m.map((r) => r[0]).reduce((a, b) => a + b, 0) / R, right = m.map((r) => r[C - 1]).reduce((a, b) => a + b, 0) / R;
+  if (Math.abs(left - right) > 0.15) tips.push(`The whole ${left > right ? "left" : "right"} side is high by ${Math.abs(left - right).toFixed(2)} mm. If you have dual Z motors, re-sync the gantry (Z-tilt / G34) before touching the bed screws.`);
+  tips.push(rg <= tol ? "Next: print a single-layer first-layer test and tune the Z-offset." : "After adjusting: re-heat, re-run the mesh and paste it here again.");
+  $("tips").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+}
+$("go").onclick = run; $("exK").onclick = () => { $("src").value = EX_K; $("order").value = "auto"; run(); }; $("exM").onclick = () => { $("src").value = EX_M; $("order").value = "auto"; run(); };
+$("clr").onclick = () => { $("src").value = ""; $("err").textContent = ""; };
+["order", "screw", "dir", "tol"].forEach((id) => $(id).addEventListener("change", () => $("src").value.trim() && run()));
+$("src").value = EX_M; run();
+</script>
+</body>
+</html>
