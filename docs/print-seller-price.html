@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Seller Price: what to charge for a 3D print · Kenevec</title>
+<meta name="description" content="Free calculator for selling 3D prints: filament, electricity, failed-print allowance, packaging and platform fees (Etsy, eBay, Payhip, direct) turned into the price to charge and the profit per sale.">
+<style>
+/* VOICE: a seller's workbench receipt. PICTURE: the price split into a bar (cost / fees / profit) so the fee bite is obvious.
+   LAYOUT: inputs left, sticky result right; result first on phones. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:66ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;padding:22px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(34px,5vw,52px);color:var(--am);line-height:1;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.fig{background:#0a0f16;border:1px solid #1e2a38;border-radius:10px;padding:10px}
+.fig b{display:block;font-family:Orbitron,system-ui;font-size:17px;white-space:nowrap}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid #1e2a38;margin:8px 0 4px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut)}.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}td{padding:5px 0;border-bottom:1px solid #1a2532}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.warn{color:var(--am)}
+.pro{margin-top:14px;border:1px dashed #3a4a5c;border-radius:12px;padding:12px 14px;font-size:15px;color:#c9d6e2}
+.pro a{color:var(--cy)}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 36px;color:var(--mut);font-size:14px}footer a{color:var(--cy)}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>PRINT SELLER <b>PRICE</b></h1>
+  <p class="lede">What should you charge for a 3D print? Enter the grams and print time from your slicer, pick where you sell, and get the price that hits your margin after filament, power, failed prints, packaging and platform fees.</p>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <fieldset><legend>FROM YOUR SLICER</legend><div class="g">
+      <label>Filament used (g)<input id="g" type="number" min="0" step="1" value="45"></label>
+      <label>Print time (hours)<input id="h" type="number" min="0" step="0.1" value="2.5"></label>
+      <label>Copies per order<input id="q" type="number" min="1" step="1" value="1"></label>
+    </div></fieldset>
+    <fieldset><legend>YOUR COSTS</legend><div class="g">
+      <label>Filament price ($/kg)<input id="fk" type="number" min="0" step="0.5" value="20"></label>
+      <label>Electricity ($/kWh)<input id="kwh" type="number" min="0" step="0.01" value="0.16"></label>
+      <label>Printer power (W avg)<input id="w" type="number" min="0" step="5" value="110"></label>
+      <label>Failed-print allowance (%)<input id="fail" type="number" min="0" max="90" step="1" value="10"></label>
+      <label>Wear + parts ($/print hour)<input id="wear" type="number" min="0" step="0.01" value="0.10"></label>
+      <label>Packaging per order ($)<input id="pack" type="number" min="0" step="0.1" value="0.80"></label>
+      <label>Your time (minutes per order)<input id="lm" type="number" min="0" step="1" value="10"></label>
+      <label>Your hourly rate ($)<input id="lr" type="number" min="0" step="1" value="15"></label>
+    </div></fieldset>
+    <fieldset><legend>WHERE YOU SELL</legend><div class="g">
+      <label>Platform<select id="pf"></select></label>
+      <label>Fee % (editable)<input id="pp" type="number" min="0" max="80" step="0.1"></label>
+      <label>Fee per order ($)<input id="pfix" type="number" min="0" step="0.01"></label>
+      <label>Target profit margin (%)<input id="m" type="number" min="0" max="80" step="1" value="35"></label>
+    </div>
+    <p class="note" id="pnote"></p></fieldset>
+  </div>
+  <div class="panel res" aria-live="polite">
+    <div class="k">Charge this per order</div>
+    <div class="big" id="price">$0.00</div>
+    <div class="sub" id="psub"></div>
+    <div class="bar" id="bar" role="img" aria-label="price split"></div>
+    <div class="leg"><span style="--c:#3BE3FF">cost</span><span style="--c:#ff6b6b">fees</span><span style="--c:#4CF2A0">profit</span></div>
+    <div class="figs">
+      <div class="fig"><span class="k">Cost</span><b id="fc">$0</b></div>
+      <div class="fig"><span class="k">Fees</span><b id="ff">$0</b></div>
+      <div class="fig"><span class="k">Profit</span><b id="fp">$0</b></div>
+    </div>
+    <table id="tb"></table>
+    <p class="note" id="tip"></p>
+    <div class="pro"><b>Want a full quote sheet?</b> The <a href="https://payhip.com/Kenevec" target="_blank" rel="noopener">Maker Print-Pricing Kit</a> ($3 spreadsheet) keeps a 30-row product catalog. <a href="https://payhip.com/b/XJxLk" target="_blank" rel="noopener"><b>Toolkit Pro</b></a> adds every platform side by side, saved products and CSV export.</div>
+  </div>
+</div>
+<footer>Fee presets were checked on 2026-12-01 from each platform's public fee pages. Fees change, so confirm yours, and edit the fee boxes if your category or country differs. Everything runs in your browser; nothing is uploaded. Made by Kenevec Labs with an AI-assisted workflow, checked by a human. <a href="https://github.com/KenevecLabs/maker-tools">More free maker tools</a>.</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const PLATFORMS = {
+  etsy:   { n: "Etsy", pct: 9.5, fix: 0.45, note: "Etsy: $0.20 listing + 6.5% transaction + about 3% + $0.25 payment processing (US). Shipping you charge is also fee'd." },
+  ebay:   { n: "eBay", pct: 13.6, fix: 0.40, note: "eBay: final value fee about 13.6% + $0.40 in most categories. Check your category." },
+  payhip: { n: "Payhip (physical)", pct: 7.9, fix: 0.30, note: "Payhip free plan: 5% + Stripe/PayPal about 2.9% + $0.30." },
+  card:   { n: "Direct, card reader / Stripe link", pct: 2.9, fix: 0.30, note: "Selling direct with a card payment: about 2.9% + $0.30." },
+  cash:   { n: "Direct, cash / local", pct: 0, fix: 0, note: "No platform fee. Remember your time to meet up or post." },
+  custom: { n: "Custom", pct: 10, fix: 0, note: "Type your own fee % and per-order fee." }
+};
+const sel = $("pf");
+for (const [k, p] of Object.entries(PLATFORMS)) sel.insertAdjacentHTML("beforeend", `<option value="${k}">${p.n}</option>`);
+const KEY = "kenevec.sellerprice";
+const IDS = ["g", "h", "q", "fk", "kwh", "w", "fail", "wear", "pack", "lm", "lr", "pf", "pp", "pfix", "m"];
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) IDS.forEach((i) => { if (s[i] !== undefined) $(i).value = s[i]; }); } catch (e) {} }
+function save() { try { const s = {}; IDS.forEach((i) => s[i] = $(i).value); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function setPlatform(k, keep) { const p = PLATFORMS[k]; if (!keep) { $("pp").value = p.pct; $("pfix").value = p.fix.toFixed(2); } $("pnote").textContent = p.note; }
+const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+const money = (v) => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
+// Core maths, shared with Toolkit Pro (window.PSP)
+function inputs() { const o = {}; IDS.forEach((i) => o[i] = i === "pf" ? $(i).value : num(i)); o.q = Math.max(1, Math.round(o.q)); return o; }
+function compute(o, pct, fix) {
+  const fail = Math.min(o.fail, 90) / 100;
+  const fil = o.g / 1000 * o.fk, pow = o.h * o.w / 1000 * o.kwh, wear = o.h * o.wear;
+  const perCopy = (fil + pow + wear) / (1 - fail);
+  const labour = o.lm / 60 * o.lr;
+  const cost = perCopy * o.q + o.pack + labour;
+  const m = Math.min(o.m, 80) / 100, f = Math.min(pct, 80) / 100;
+  const denom = 1 - f - m;
+  const price = denom > 0.05 ? (cost + fix) / denom : NaN;
+  const fees = price * f + fix, profit = price - cost - fees;
+  return { fil: fil * o.q, pow: pow * o.q, wear: wear * o.q, failx: (perCopy - fil - pow - wear) * o.q, pack: o.pack, labour, cost, price, fees, profit, ok: denom > 0.05 };
+}
+window.PSP = { inputs, compute, PLATFORMS };
+function calc() {
+  const o = inputs(), r = compute(o, num("pp"), num("pfix"));
+  if (!r.ok) { $("price").textContent = "—"; $("psub").innerHTML = '<span class="warn">Fees plus margin are too high to price. Lower the margin.</span>'; return; }
+  const rp = Math.ceil(r.price * 4) / 4 - 0.01;   // round up to a .24/.49/.74/.99 shelf price
+  const fees2 = rp * num("pp") / 100 + num("pfix"), prof2 = rp - r.cost - fees2;
+  $("price").textContent = money(rp);
+  $("psub").textContent = `for ${o.q} ${o.q > 1 ? "copies" : "copy"} · exact break-even with margin ${money(r.price)} · profit ${money(prof2)} (${(prof2 / rp * 100).toFixed(0)}%)`;
+  $("fc").textContent = money(r.cost); $("ff").textContent = money(fees2); $("fp").textContent = money(prof2);
+  const tot = Math.max(rp, 0.01);
+  $("bar").innerHTML = `<i style="width:${r.cost / tot * 100}%;background:#3BE3FF"></i><i style="width:${fees2 / tot * 100}%;background:#ff6b6b"></i><i style="width:${Math.max(0, prof2) / tot * 100}%;background:#4CF2A0"></i>`;
+  $("tb").innerHTML = [["Filament", r.fil], ["Electricity", r.pow], ["Wear + parts", r.wear], ["Failed-print allowance", r.failx], ["Packaging", r.pack], ["Your time", r.labour], ["Platform fees", fees2]]
+    .map(([k, v]) => `<tr><td>${k}</td><td>${money(v)}</td></tr>`).join("");
+  const tips = [];
+  if (r.labour > r.cost * 0.5) tips.push("Your time is most of the cost: batch several copies per plate to spread it.");
+  if (fees2 > prof2) tips.push("The platform keeps more than you do on this one. Compare a direct sale, or raise the price.");
+  if (o.h > 6) tips.push("Long print: a lower layer height may not be worth it. Try 0.28 mm for parts where looks matter less.");
+  $("tip").textContent = tips.join(" ");
+  save();
+}
+let had = false; try { had = !!localStorage.getItem(KEY); } catch (e) {}
+load(); setPlatform(sel.value, had);
+sel.addEventListener("change", () => { setPlatform(sel.value); calc(); });
+document.querySelectorAll("input").forEach((i) => i.addEventListener("input", calc));
+calc();
+</script>
+<div style="max-width:1240px;margin:0 auto 28px;padding:0 max(5vw,16px)"><div style="border:1px solid #FFB547;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#121925">
+<div style="color:#e6edf3;font-size:15px"><b style="font-family:Orbitron,system-ui;color:#FFB547;letter-spacing:.06em">LITE</b>&nbsp; This free version is yours to keep. <b>Kenevec Maker Toolkit Pro</b> adds every platform side by side at your margin, a saved product catalog, CSV export and a printable price list, plus all the Kenevec maker tools in one app.</div>
+<a href="https://payhip.com/b/XJxLk" style="font-family:Orbitron,system-ui;font-weight:800;font-size:13px;letter-spacing:.06em;color:#05070b;background:#FFB547;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap">GET PRO &gt;</a></div></div>
+</body>
+</html>
