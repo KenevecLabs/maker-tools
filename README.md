@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Kenevec Maker Tools" width="100%"></p>
+<p align="center"><img src="docs/img/banner.png" alt="Kenevec Maker Tools" width="100%"></p>
 
 <p align="center">
 <b>Free, offline 3D-printing utilities.</b> Small, fast, no account, no ads, nothing uploaded.<br>
@@ -13,10 +13,11 @@
 
 | | Tool | What it does |
 |---|---|---|
-| <img src="docs/bed-mesh-heatmap.gif" width="300"> | **[Bed Mesh Heatmap](https://keneveclabs.github.io/maker-tools/bed-mesh-heatmap.html)** | Paste the mesh from Klipper (`BED_MESH_OUTPUT`) or Marlin (`G29 T` / `M420 V`). See where the bed is high and low as a heatmap plus a 3D view, and get plain advice: which corner screw to turn, which way, and by how much. |
-| <img src="docs/filament-drying-guide.gif" width="300"> | **[Filament Drying Guide](https://keneveclabs.github.io/maker-tools/filament-drying-guide.html)** | Pick a material, your room humidity and how long the spool has been out. You get a straight answer on whether to dry it, plus the dryer temperature and time, based on Prusa's and Bambu Lab's published tables. |
-| <img src="docs/fit-calculator.gif" width="300"> | **[Tolerance & Fit Calculator](https://keneveclabs.github.io/maker-tools/fit-calculator.html)** | Press, snug, slip, running, print-in-place or bearing fits. Enter a size and get the exact hole or shaft to model, adjusted for nozzle, layer height, material and your printer's offset. |
-| <img src="docs/spool-estimator.gif" width="300"> | **[Filament Spool Estimator](https://keneveclabs.github.io/maker-tools/spool-estimator.html)** | Weigh the spool on a kitchen scale and pick the spool type. It tells you grams and metres left, and whether that's enough for your next print. |
+| <img src="docs/img/bed-mesh-heatmap.gif" width="300"> | **[Bed Mesh Heatmap](https://keneveclabs.github.io/maker-tools/bed-mesh-heatmap.html)** | Paste the mesh from Klipper (`BED_MESH_OUTPUT`) or Marlin (`G29 T` / `M420 V`). See where the bed is high and low as a heatmap plus a 3D view, and get plain advice: which corner screw to turn, which way, and by how much. |
+| <img src="docs/img/filament-drying-guide.gif" width="300"> | **[Filament Drying Guide](https://keneveclabs.github.io/maker-tools/filament-drying-guide.html)** | Pick a material, your room humidity and how long the spool has been out. You get a straight answer on whether to dry it, plus the dryer temperature and time, based on Prusa's and Bambu Lab's published tables. |
+| <img src="docs/img/fit-calculator.gif" width="300"> | **[Tolerance & Fit Calculator](https://keneveclabs.github.io/maker-tools/fit-calculator.html)** | Press, snug, slip, running, print-in-place or bearing fits. Enter a size and get the exact hole or shaft to model, adjusted for nozzle, layer height, material and your printer's offset. |
+| <img src="docs/img/spool-estimator.gif" width="300"> | **[Filament Spool Estimator](https://keneveclabs.github.io/maker-tools/spool-estimator.html)** | Weigh the spool on a kitchen scale and pick the spool type. It tells you grams and metres left, and whether that's enough for your next print. |
+| <img src="docs/img/print-seller-price-1.png" width="300"> | **[Print Seller Price](https://keneveclabs.github.io/maker-tools/print-seller-price.html)** | New in v1.1. Enter grams and print time from your slicer, pick where you sell (Etsy, eBay, Payhip, direct) and your target margin. You get the price to charge and the profit per sale after filament, power, failed prints, packaging and fees. |
 
 ## Download
 
@@ -26,6 +27,7 @@
 | Filament Drying Guide | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Filament-Drying-Guide-Lite-Windows.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Filament-Drying-Guide-Lite-Mac.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Filament-Drying-Guide-Lite-Linux.zip) |
 | Tolerance & Fit Calculator | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Fit-Calculator-Lite-Windows.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Fit-Calculator-Lite-Mac.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Fit-Calculator-Lite-Linux.zip) |
 | Filament Spool Estimator | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Spool-Estimator-Lite-Windows.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Spool-Estimator-Lite-Mac.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Spool-Estimator-Lite-Linux.zip) |
+| Print Seller Price | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Print-Seller-Price-Lite-Windows.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Print-Seller-Price-Lite-Mac.zip) | [download](https://github.com/KenevecLabs/maker-tools/releases/latest/download/Kenevec-Print-Seller-Price-Lite-Linux.zip) |
 
 Each download is a small zip (about 1.5–2.5 MB) holding one app file. There's no installer.
 
@@ -48,6 +50,8 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 | Calibration wizard (learns your printer's offset), exportable fit table | | ✅ |
 | Spool Estimator: grams/metres left | ✅ | ✅ |
 | Spool inventory, low-filament alerts, cost per print job | | ✅ |
+| Print Seller Price: price + profit for one platform | ✅ | ✅ |
+| Every platform side by side, saved product catalog, CSV + printable price list | | ✅ |
 | 3D Print Price Calculator | | ✅ |
 | All tools in one window, data saved on your computer | | ✅ |
 | Free updates as new tools are added | ✅ | ✅ |
@@ -56,8 +60,8 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 
 ## Screenshots
 
-<img src="docs/bed-mesh-heatmap-1.png" width="49%"> <img src="docs/filament-drying-guide-1.png" width="49%">
-<img src="docs/fit-calculator-1.png" width="49%"> <img src="docs/spool-estimator-1.png" width="49%">
+<img src="docs/img/bed-mesh-heatmap-1.png" width="49%"> <img src="docs/img/filament-drying-guide-1.png" width="49%">
+<img src="docs/img/fit-calculator-1.png" width="49%"> <img src="docs/img/spool-estimator-1.png" width="49%">
 
 ## Notes
 
