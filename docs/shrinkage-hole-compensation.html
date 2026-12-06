@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shrinkage &amp; Hole Compensation Calculator · Kenevec</title>
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#101823;--line:#28394b;--ink:#e9f1f7;--muted:#a8b7c7;--cyan:#3be3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173047,var(--bg) 64%);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(20px,5vw,60px) clamp(16px,4vw,42px)}h1{max-width:760px;margin:0;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.045em}h2{font-size:1.15rem;margin:0 0 14px}.lede,.muted,small{color:var(--muted)}a{color:var(--cyan)}.eyebrow{font-size:.75rem;letter-spacing:.18em;color:var(--cyan);font-weight:800;margin-bottom:12px}.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:24px 0;align-items:start}.panel,.pro{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,24px)}.fields,.field,.result{display:grid;grid-template-columns:minmax(48px,1fr) minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:center}.field,.result{padding:9px 0;border-bottom:1px solid var(--line)}.field label,.result strong{font-weight:750}.result{grid-template-columns:1fr auto}.result output{color:var(--cyan);font:700 1.2rem ui-monospace,monospace}input,button{font:inherit;border:1px solid #506477;border-radius:8px;color:var(--ink);background:#080f17;padding:8px;min-width:0;width:100%}button{width:auto;cursor:pointer;font-weight:720}button.primary{background:var(--cyan);color:#04131e;border-color:var(--cyan)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.status{min-height:1.55em;color:var(--muted);font-size:.9rem}.pro{display:flex;align-items:center;justify-content:space-between;gap:12px}summary{cursor:pointer}textarea{width:100%;min-height:110px;margin-top:8px;background:#080f17;color:var(--ink);border:1px solid var(--line);padding:8px}@media(max-width:720px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">KENEVEC MAKER TOOLS</div>
+<h1>Shrinkage &amp; Hole Compensation</h1>
+<p class="lede">Turn a calibration print into per-axis scale factors and an XY hole adjustment. Enter the CAD size and the measured size in millimetres.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="measure"><h2 id="measure">Measurements</h2>
+<div class="fields muted" aria-hidden="true"><span>Feature</span><span>Design (mm)</span><span>Measured (mm)</span></div>
+<div id="fields"></div>
+<div class="buttons"><button id="example">Load example</button><button id="reset">Clear</button></div>
+<p class="status" id="validation" role="status">Enter one or more measurement pairs. Blank rows are optional.</p>
+</section>
+<section class="panel" aria-labelledby="correction"><h2 id="correction">Slicer settings</h2><div id="results" aria-live="polite"></div>
+<p class="muted">Hole compensation is a radial offset. A +0.15 mm offset enlarges the hole by 0.30 mm across. Measure the hole after applying scaling and keep any global contour offset at zero for this test.</p>
+<p class="muted">For OrcaSlicer, enter axis values under object Scale with uniform scaling off, and use <strong>X-Y hole compensation</strong> where available. For Flashforge slicers without a separate hole control, use the axis scales and adjust CAD hole diameter by twice the offset.</p>
+<details><summary>Copyable settings note</summary><textarea id="note" readonly aria-label="Settings note"></textarea></details>
+<div class="buttons"><button id="copy" class="primary">Copy settings</button></div><p id="copy-status" class="status" role="status"></p>
+</section></div>
+<div class="pro"><span><strong>Lite</strong> · Free and offline. Kenevec Maker Toolkit Pro bundles the workshop tools.</span><a href="https://payhip.com/b/XJxLk">Get Pro</a></div>
+<p class="muted"><small>Reprint the same coupon and measure again before using the corrections on a part. Built by Kenevec with AI assistance.</small></p>
+</main>
+<script>
+const features = [
+  {name:"X axis", unit:"%", calculate:(design, measured)=>100*design/measured},
+  {name:"Y axis", unit:"%", calculate:(design, measured)=>100*design/measured},
+  {name:"Z axis", unit:"%", calculate:(design, measured)=>100*design/measured},
+  {name:"XY hole", unit:" mm", calculate:(design, measured)=>(design-measured)/2}
+];
+const fields = document.querySelector("#fields");
+const results = document.querySelector("#results");
+const note = document.querySelector("#note");
+const validation = document.querySelector("#validation");
+const copyStatus = document.querySelector("#copy-status");
+const copy = document.querySelector("#copy");
+
+for (const feature of features) {
+  const row = document.createElement("div");
+  row.className = "field";
+  const name = document.createElement("strong");
+  name.textContent = feature.name;
+  row.append(name);
+  feature.inputs = ["design","measured"].map(kind=>{
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "any";
+    input.inputMode = "decimal";
+    input.setAttribute("aria-label", feature.name+" "+kind+" millimetres");
+    row.append(input);
+    return input;
+  });
+  fields.append(row);
+  const result = document.createElement("div");
+  result.className = "result";
+  const label = document.createElement("strong");
+  label.textContent = feature.name;
+  feature.output = document.createElement("output");
+  result.append(label, feature.output);
+  results.append(result);
+}
+function update() {
+  const lines = [];
+  const issues = [];
+  for (const feature of features) {
+    const [design, measured] = feature.inputs.map(input=>input.valueAsNumber);
+    const blank = feature.inputs.every(input=>input.value === "" && !input.validity.badInput);
+    const value = design > 0 && measured > 0 ? feature.calculate(design, measured) : NaN;
+    for (const input of feature.inputs) input.setAttribute("aria-invalid", String(!blank && !Number.isFinite(value)));
+    feature.output.textContent = "—";
+    if (blank) continue;
+    if (!Number.isFinite(value)) {
+      issues.push(feature.name);
+      continue;
+    }
+    const rounded = Number(value.toFixed(3));
+    const sign = feature.unit.includes("mm") && rounded > 0 ? "+" : "";
+    const display = sign + rounded.toFixed(3) + feature.unit;
+    feature.output.textContent = display;
+    lines.push(feature.name+(feature.unit.includes("mm") ? " compensation (radial)" : " scale")+": "+display);
+  }
+  validation.textContent = issues.length ? "Enter positive design and measured sizes for "+issues.join(", ")+"."
+    : "Enter one or more measurement pairs. Blank rows are optional.";
+  note.value = lines.length ? "Kenevec calibration settings\n"+lines.join("\n") : "";
+  copy.disabled = !lines.length;
+  copyStatus.textContent = "";
+}
+function load(values) {
+  features.forEach((feature,index)=>feature.inputs.forEach((input,side)=>input.value=values[index*2+side] ?? ""));
+  update();
+}
+fields.addEventListener("input", update);
+document.querySelector("#example").onclick=()=>load([50,49.75,50,49.9,20,20,6,5.7]);
+document.querySelector("#reset").onclick=()=>load([]);
+copy.onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(note.value);
+    copyStatus.textContent="Settings copied.";
+  } catch {
+    note.parentElement.open=true;
+    note.focus();
+    note.select();
+    copyStatus.textContent="Settings selected. Press Ctrl+C or Cmd+C to copy.";
+  }
+};
+update();
+</script></body></html>
