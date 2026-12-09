@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gear Train Finder: Tooth Counts for Any Ratio · Kenevec</title>
+<meta name="description" content="Free gear train finder for 3D printing: enter a target ratio and get the best tooth counts, error, center distances and print notes for 1 or 2 stage spur gear trains.">
+<style>
+/* VOICE: a precise workshop instrument (sister of the Fit Calculator).
+   PICTURE: the winning train drawn to scale as pitch circles, beside a ranked table.
+   LAYOUT: inputs left, sticky result right; result-first on phones. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(26px,4vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:66ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;padding:22px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(24px,3.6vw,38px);color:var(--am);line-height:1.1;margin:4px 0 2px;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:15px}
+svg{width:100%;height:auto;display:block;margin:8px 0;background:#0a0f16;border:1px solid #1e2a38;border-radius:10px}
+.tbl{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #1e2a38;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:13px;letter-spacing:.04em}
+tr.sel td{background:#0d1a24}
+tbody tr{cursor:pointer}
+.ok{color:var(--gr)}.warn{color:var(--am)}
+button{font:inherit;font-weight:700;color:#07090D;background:var(--cy);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--cy);border:1px solid var(--cy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+ul.tips{margin:10px 0 0;padding-left:18px;color:#c9d6e2;font-size:15px}ul.tips li{margin:3px 0}
+.pro{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:0 auto 18px;padding:12px max(5vw,16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b1118}
+.pro a{color:#07090D;background:var(--am);font-weight:700;text-decoration:none;padding:9px 14px;border-radius:8px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:var(--cy)}
+.hide{display:none}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Gear Train <b>Finder</b></h1>
+  <p class="lede">Enter the ratio you need. Get the best spur-gear tooth counts, how far off each one is, the shaft spacing, and notes that keep printed gears running smooth.</p>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <fieldset><legend>1 · TARGET</legend>
+      <div class="g">
+        <label>Ratio (input turns per output turn)<input id="ratio" type="number" step="0.001" min="0.01" value="7.5"></label>
+        <label>Stages<select id="stages"><option value="1">1 stage (2 gears)</option><option value="2" selected>2 stages (compound, 4 gears)</option><option value="3" class="proonly">3 stages (6 gears) · Pro</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>2 · LIMITS</legend>
+      <div class="g">
+        <label>Min teeth<input id="zmin" type="number" min="6" max="200" value="12"></label>
+        <label>Max teeth<input id="zmax" type="number" min="8" max="200" value="60"></label>
+        <label>Module (mm)<input id="mod" type="number" step="0.1" min="0.3" value="1.0"></label>
+        <label>Max center distance (mm)<input id="cmax" type="number" step="1" min="5" value="60"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>3 · OPTIONS</legend>
+      <div class="g">
+        <label>Sort by<select id="sort"><option value="err">Smallest error</option><option value="size">Smallest train (within 0.5%)</option></select></label>
+        <label>Exact ratios only<select id="exact"><option value="0">No</option><option value="1">Yes (0% error)</option></select></label>
+      </div>
+    </fieldset>
+    <div class="row"><button id="go">FIND TRAINS</button><button class="ghost" id="copy">COPY BEST</button><button class="ghost proonly" id="csv">EXPORT CSV</button><button class="ghost proonly" id="save">SAVE TO HISTORY</button></div>
+    <div id="hist" class="proonly"></div>
+    <p class="sub" id="status" aria-live="polite"></p>
+  </div>
+  <div class="panel res">
+    <div class="k">Best train</div>
+    <div class="big" id="best">-</div>
+    <div class="sub" id="bestsub"></div>
+    <svg id="pic" viewBox="0 0 420 170" role="img" aria-label="Pitch circles of the best gear train"></svg>
+    <div class="tbl"><table><thead><tr><th>#</th><th>Teeth (driver:driven)</th><th>Ratio</th><th>Error</th><th>Centers (mm)</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <ul class="tips" id="tips"></ul>
+  </div>
+</div>
+<div class="pro" id="prostrip"><span><b>Toolkit Pro</b> adds 3-stage trains, CSV export and saved history, plus every Kenevec maker tool in one desktop app.</span><a href="https://payhip.com/b/XJxLk">GET PRO &gt;</a></div>
+<footer>Free and open source (MIT) · runs in your browser, nothing is uploaded · made by Kenevec Labs with an AI-assisted workflow, checked by a human · <a href="https://github.com/KenevecLabs/maker-tools">source on GitHub</a></footer>
+<script>
+const PRO = false; // Toolkit Pro build flips this
+const $ = (id) => document.getElementById(id);
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+let results = [];
+if (PRO) { $("prostrip").classList.add("hide"); } else { document.querySelectorAll(".proonly").forEach((e) => e.classList.add("hide")); }
+
+function search() {
+  const T = +$("ratio").value, S = +$("stages").value, a = Math.max(6, Math.round(+$("zmin").value)), b = Math.min(200, Math.round(+$("zmax").value));
+  const m = +$("mod").value, cmax = +$("cmax").value, exact = $("exact").value === "1";
+  if (!(T > 0) || !(b > a) || !(m > 0)) { $("status").textContent = "Check the inputs: ratio > 0 and max teeth > min teeth."; return []; }
+  const cd = (p, q) => (m * (p + q)) / 2;
+  const out = [], seen = new Set();
+  const push = (st) => {
+    const r = st.reduce((x, s) => x * (s[1] / s[0]), 1), err = (r - T) / T * 100;
+    if (exact && Math.abs(err) > 1e-9) return;
+    const key = st.map((s) => s.join(":")).join("|");
+    if (seen.has(key)) return; seen.add(key);
+    out.push({ st, r, err, teeth: st.reduce((x, s) => x + s[0] + s[1], 0) });
+  };
+  // every distinct single-stage ratio, keeping the smallest pair that fits the center limit
+  const map = new Map();
+  for (let p = a; p <= b; p++) for (let q = a; q <= b; q++) { if (cd(p, q) > cmax) continue; const r = q / p, k = r.toFixed(9), o = map.get(k);
+    if (!o || p + q < o.p + o.q) map.set(k, { r, p, q }); }
+  const L = [...map.values()].sort((x, y) => x.r - y.r);
+  const near = (need, cb) => { let lo = 0, hi = L.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (L[mid].r < need) lo = mid + 1; else hi = mid; }
+    for (let i = Math.max(0, lo - 1); i <= Math.min(L.length - 1, lo + 1); i++) cb(L[i]); };
+  let cut = Infinity; const keep = (st) => { const r = st.reduce((x, s) => x * (s[1] / s[0]), 1), e = Math.abs((r - T) / T); if (e > cut) return; push(st);
+    if (out.length > 4000) { out.sort((x, y) => Math.abs(x.err) - Math.abs(y.err)); out.length = 400; cut = Math.abs(out[399].err) / 100; } };
+  if (S === 1) near(T, (s) => keep([[s.p, s.q]]));
+  else if (S === 2) { for (const s1 of L) near(T / s1.r, (s2) => keep([[s1.p, s1.q], [s2.p, s2.q]])); }
+  else { for (const s1 of L) for (const s2 of L) near(T / (s1.r * s2.r), (s3) => keep([[s1.p, s1.q], [s2.p, s2.q], [s3.p, s3.q]])); }
+  out.sort((x, y) => Math.abs(x.err) - Math.abs(y.err) || x.teeth - y.teeth);
+  if ($("sort").value === "size") { const ok = out.filter((x) => Math.abs(x.err) <= 0.5); ok.sort((x, y) => x.teeth - y.teeth || Math.abs(x.err) - Math.abs(y.err)); return ok.slice(0, 10); }
+  return out.slice(0, 10);
+}
+const fmt = (x) => x.st.map((s) => s.join(":")).join(" → ");
+const centers = (x) => x.st.map((s) => ((+$("mod").value * (s[0] + s[1])) / 2).toFixed(1)).join(" / ");
+function show(i) {
+  const x = results[i]; if (!x) { $("best").textContent = "-"; $("bestsub").textContent = "No train fits these limits. Widen the tooth range or the center distance."; $("pic").innerHTML = ""; $("tips").innerHTML = ""; return; }
+  document.querySelectorAll("#rows tr").forEach((tr, k) => tr.classList.toggle("sel", k === i));
+  $("best").textContent = fmt(x);
+  $("bestsub").innerHTML = `ratio ${x.r.toFixed(4)} : 1 · error <span class="${Math.abs(x.err) < 0.1 ? "ok" : "warn"}">${x.err >= 0 ? "+" : ""}${x.err.toFixed(3)}%</span> · centers ${centers(x)} mm`;
+  draw(x); tips(x);
+}
+function draw(x) {
+  const m = +$("mod").value; let px = 0, parts = [], prevR = 0;
+  x.st.forEach((s, k) => { const r1 = m * s[0] / 2, r2 = m * s[1] / 2; if (k === 0) { parts.push({ x: r1, r: r1, c: "#FFB547", z: s[0] }); px = r1; } else { parts.push({ x: px, r: r1, c: "#FFB547", z: s[0], back: true }); }
+    px += r1 + r2; parts.push({ x: px, r: r2, c: "#3BE3FF", z: s[1] }); });
+  const W = px + parts[parts.length - 1].r, H = Math.max(...parts.map((p) => p.r)) * 2, sc = Math.min(400 / W, 132 / H);
+  $("pic").innerHTML = parts.map((p) => `<circle cx="${10 + p.x * sc}" cy="78" r="${p.r * sc}" fill="none" stroke="${p.c}" stroke-width="${p.back ? 1.2 : 2}" stroke-dasharray="${p.back ? "4 3" : ""}"/><text x="${10 + p.x * sc}" y="${78 + (p.back ? 14 : 4)}" fill="${p.c}" font-size="11" text-anchor="middle" font-family="Rajdhani, sans-serif">${p.z}T</text>`).join("") +
+    `<text x="10" y="164" fill="#8A97A8" font-size="11" font-family="Rajdhani, sans-serif">pitch circles to scale · dashed = second gear on the same shaft</text>`;
+}
+function tips(x) {
+  const t = [], all = x.st.flat(), zmin = Math.min(...all), m = +$("mod").value;
+  if (Math.abs(x.err) > 2) t.push(`<span class="warn">Not reachable with these limits (${x.err.toFixed(1)}% off). Add a stage or raise max teeth.</span>`);
+  t.push(`Model with module ${m} mm, 20° pressure angle. Add 0.2–0.3 mm backlash (center distance + 0.1–0.15 mm) for FDM.`);
+  if (zmin < 13) t.push(`<span class="warn">${zmin}-tooth gears undercut at 20°: use a profile shift (+0.3) or go to 13+ teeth.</span>`);
+  const hunt = x.st.every((s) => gcd(s[0], s[1]) === 1);
+  t.push(hunt ? `<span class="ok">Hunting teeth ✓</span> every pair shares no common factor, so wear spreads over all teeth.` : `Some pairs share a factor (same teeth meet every turn). Fine for prototypes; pick a coprime pair for long life.`);
+  if (m < 0.8) t.push(`<span class="warn">Module under 0.8 is hard on a 0.4 mm nozzle.</span> Use 0.25 mm nozzle or module ≥ 1.`);
+  if (x.st.length > 1) t.push("Compound stages: each driven gear and the next driver are one printed part (or keyed onto one shaft).");
+  t.push("Print gears flat, 0.12–0.16 mm layers, 3+ walls, 100% infill on small gears.");
+  $("tips").innerHTML = t.map((s) => `<li>${s}</li>`).join("");
+}
+function run() {
+  const t0 = performance.now(); results = search();
+  $("rows").innerHTML = results.map((x, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${fmt(x)}</td><td>${x.r.toFixed(4)}</td><td class="${Math.abs(x.err) < 0.1 ? "ok" : ""}">${x.err >= 0 ? "+" : ""}${x.err.toFixed(3)}%</td><td>${centers(x)}</td></tr>`).join("");
+  $("status").textContent = results.length ? `${results.length} best of the trains found in ${Math.round(performance.now() - t0)} ms.` : "No train fits these limits.";
+  show(0);
+}
+$("rows").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) show(+tr.dataset.i); });
+$("go").addEventListener("click", run);
+["ratio", "stages", "zmin", "zmax", "mod", "cmax", "sort", "exact"].forEach((id) => $(id).addEventListener("change", run));
+$("copy").addEventListener("click", async () => { const x = results[0]; if (!x) return; const txt = `Gear train ${fmt(x)} | ratio ${x.r.toFixed(4)}:1 (${x.err.toFixed(3)}%) | module ${$("mod").value} | centers ${centers(x)} mm`;
+  try { await navigator.clipboard.writeText(txt); $("status").textContent = "Copied."; } catch (_) { $("status").textContent = txt; } });
+if (PRO) {
+  const KEY = "kenevec.geartrain.history";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { return []; } };
+  const paint = () => { const h = load(); $("hist").innerHTML = h.length ? `<p class="k" style="margin-top:14px">History</p><ul class="tips">${h.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""; };
+  $("save").addEventListener("click", () => { const x = results[0]; if (!x) return; const h = load(); h.unshift(`${$("ratio").value}:1 → ${fmt(x)} (${x.err.toFixed(3)}%, m${$("mod").value})`); try { localStorage.setItem(KEY, JSON.stringify(h.slice(0, 20))); } catch (_) {} paint(); });
+  $("csv").addEventListener("click", () => { const rows = [["rank", "train", "ratio", "error_pct", "centers_mm"], ...results.map((x, i) => [i + 1, fmt(x), x.r.toFixed(6), x.err.toFixed(4), centers(x)])];
+    const blob = new Blob([rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "gear-trains.csv"; a.click(); });
+  paint();
+}
+run();
+</script>
+</body>
+</html>
