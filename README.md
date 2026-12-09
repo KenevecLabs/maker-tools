@@ -47,6 +47,7 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 | Filament Drying Guide: core materials | ✅ | ✅ |
 | Extra materials, your own presets, built-in drying timer | | ✅ |
 | Fit Calculator: all fit types | ✅ | ✅ |
+| Gear Train Finder: 1-2 stages, top 10, copy | ✅ | ✅ + 3 stages, CSV, history |
 | Calibration wizard (learns your printer's offset), exportable fit table | | ✅ |
 | Spool Estimator: grams/metres left | ✅ | ✅ |
 | Spool inventory, low-filament alerts, cost per print job | | ✅ |
