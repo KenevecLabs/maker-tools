@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cycloidal Drive Designer: Disc Profile, Checks, SVG + DXF · Kenevec</title>
+<meta name="description" content="Free cycloidal drive designer for 3D printing: enter ring pin count, pitch circle, pin size and eccentricity. Get the reduction ratio, undercut and spacing checks, an animated preview and the disc profile as SVG or DXF.">
+<style>
+/* VOICE: a precise workshop instrument (sister of the Gear Train Finder).
+   PICTURE: the disc inside its ring of pins, turning as the input turns.
+   LAYOUT: inputs left, sticky result right; result-first on phones. */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+:root{color-scheme:dark;--bg:#07090D;--panel:#0E131B;--line:#22303f;--ink:#E9F1F7;--mut:#8A97A8;--cy:#3BE3FF;--am:#FFB547;--gr:#4CF2A0;--rd:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#13202b,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-family:Orbitron,system-ui;font-weight:800;letter-spacing:.06em;font-size:clamp(26px,4vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+h1 b{color:var(--cy)}
+.lede{color:var(--mut);max-width:66ch;margin:10px 0 0;font-size:17px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;padding:22px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:Orbitron,system-ui;font-size:14px;letter-spacing:.08em;color:var(--cy);margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0a0f16;border:1px solid #2a3a4c;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+.res{position:sticky;top:16px}
+.k{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:Orbitron,system-ui;font-weight:800;font-size:clamp(24px,3.6vw,38px);color:var(--am);line-height:1.1;margin:4px 0 2px;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:15px}
+svg{width:100%;height:auto;display:block;margin:8px 0;background:#0a0f16;border:1px solid #1e2a38;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #1e2a38}
+th{color:var(--mut);font-weight:600;font-size:13px;letter-spacing:.04em}
+.ok{color:var(--gr)}.warn{color:var(--am)}.bad{color:var(--rd)}
+button{font:inherit;font-weight:700;color:#07090D;background:var(--cy);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--cy);border:1px solid var(--cy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+ul.tips{margin:10px 0 0;padding-left:18px;color:#c9d6e2;font-size:15px}ul.tips li{margin:3px 0}
+.pro{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:0 auto 18px;padding:12px max(5vw,16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b1118}
+.pro a{color:#07090D;background:var(--am);font-weight:700;text-decoration:none;padding:9px 14px;border-radius:8px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:var(--cy)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.res{position:static;order:-1}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Cycloidal Drive <b>Designer</b></h1>
+  <p class="lede">Pick the ring pins and the eccentricity. Get the reduction ratio, checks that catch undercut and crowded pins, a moving preview, and the disc outline as SVG or DXF for your CAD.</p>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <fieldset><legend>1 · RING PINS</legend>
+      <div class="g">
+        <label>Ring pins (N)<input id="n" type="number" min="5" max="80" step="1" value="11"></label>
+        <label>Pin circle diameter (mm)<input id="pcd" type="number" min="10" step="0.5" value="60"></label>
+        <label>Pin diameter (mm)<input id="pd" type="number" min="0.5" step="0.1" value="5"></label>
+        <label>Eccentricity (mm)<input id="e" type="number" min="0.1" step="0.05" value="1.5"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>2 · OUTPUT + BORE</legend>
+      <div class="g">
+        <label>Output pins<input id="on" type="number" min="0" max="16" step="1" value="6"></label>
+        <label>Output pin diameter (mm)<input id="opd" type="number" min="0.5" step="0.1" value="5"></label>
+        <label>Output pin circle Ø (mm)<input id="opc" type="number" min="1" step="0.5" value="30"></label>
+        <label>Centre bore Ø (mm)<input id="bore" type="number" min="0" step="0.1" value="10"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>3 · PRINT</legend>
+      <div class="g">
+        <label>Clearance per side (mm)<input id="clr" type="number" min="0" max="1" step="0.05" value="0.15"></label>
+        <label>Profile points<select id="res"><option value="360">360 (light)</option><option value="720" selected>720</option><option value="1440">1440 (smooth)</option></select></label>
+      </div>
+    </fieldset>
+    <div class="row"><button id="svg">DOWNLOAD SVG</button><button class="ghost" id="dxf">DOWNLOAD DXF</button><button class="ghost" id="play" aria-pressed="true">PAUSE</button><button class="ghost" id="copy">COPY SPECS</button></div>
+    <p class="sub" id="status" aria-live="polite"></p>
+  </div>
+  <div class="panel res">
+    <div class="k">Reduction</div>
+    <div class="big" id="ratio">-</div>
+    <div class="sub" id="ratiosub"></div>
+    <svg id="pic" viewBox="-100 -100 200 200" role="img" aria-label="Cycloidal disc inside its ring of pins"></svg>
+    <table><thead><tr><th>Check</th><th>Value</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table>
+    <ul class="tips" id="tips"></ul>
+  </div>
+</div>
+<div class="pro" id="prostrip"><span>Want a printable one? Search <b>"Kenevec Cycloidal"</b> on Printables for the hand-crank 10:1 cycloidal gearbox. <b>Toolkit Pro</b> puts every Kenevec maker tool in one desktop app.</span><a href="https://payhip.com/b/XJxLk">GET PRO &gt;</a></div>
+<footer>Free and open source (MIT) · runs in your browser, nothing is uploaded · made by Kenevec Labs with an AI-assisted workflow, checked by a human · <a href="https://github.com/KenevecLabs/maker-tools">source on GitHub</a></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, phase = 0, playing = true, last = 0;
+
+function read() {
+  return { N: Math.round(+$("n").value), R: +$("pcd").value / 2, Rr: +$("pd").value / 2, E: +$("e").value,
+    on: Math.round(+$("on").value), opr: +$("opd").value / 2, opc: +$("opc").value / 2, bore: +$("bore").value / 2,
+    clr: +$("clr").value, pts: +$("res").value };
+}
+// Standard cycloidal disc profile (ring pins fixed, disc has N-1 lobes). Offset by the clearance so the disc prints undersize.
+function profile(p) {
+  const { N, R, E, pts } = p, Rr = p.Rr + p.clr, out = [];
+  for (let i = 0; i < pts; i++) {
+    const t = (i / pts) * 2 * Math.PI;
+    const psi = Math.atan2(Math.sin((1 - N) * t), R / (E * N) - Math.cos((1 - N) * t));
+    out.push([R * Math.cos(t) - Rr * Math.cos(t + psi) - E * Math.cos(N * t),
+              -R * Math.sin(t) + Rr * Math.sin(t + psi) + E * Math.sin(N * t)]);
+  }
+  return out;
+}
+// true if any two non-adjacent edges of the closed polyline cross (= undercut / looped profile)
+function selfIntersects(P) {
+  const n = P.length, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const box = P.map((a, i) => { const b = P[(i + 1) % n]; return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; });
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], A = box[i];
+    for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; const B = box[j];
+      if (A[1] < B[0] || B[1] < A[0] || A[3] < B[2] || B[3] < A[2]) continue;
+      const c = P[j], d = P[(j + 1) % n];
+      if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) return true; } }
+  return false;
+}
+function compute() {
+  const p = read(), chk = [], tips = [];
+  if (!(p.N >= 5) || !(p.R > 0) || !(p.Rr > 0) || !(p.E > 0)) { $("status").textContent = "Check the inputs: 5+ pins, and every size above 0."; return null; }
+  const P = profile(p), lambda = (p.E * p.N) / p.R;
+  const gap = 2 * p.R * Math.sin(Math.PI / p.N) - 2 * p.Rr;            // space between neighbouring ring pins
+  const loop = selfIntersects(P);
+  let rmin = Infinity, rmax = 0; P.forEach(([x, y]) => { const r = Math.hypot(x, y); rmin = Math.min(rmin, r); rmax = Math.max(rmax, r); });
+  const holeR = p.opr + p.E + p.clr;                                    // output holes = pin + eccentricity
+  const holeGap = p.on > 1 ? 2 * p.opc * Math.sin(Math.PI / p.on) - 2 * holeR : Infinity;
+  const holeIn = p.opc - holeR - p.bore, holeOut = rmin - (p.opc + holeR);
+  const st = (ok, warn) => (ok ? `<span class="ok">OK</span>` : warn ? `<span class="warn">${warn}</span>` : `<span class="bad">FAIL</span>`);
+  chk.push(["Eccentricity ratio E·N/R", lambda.toFixed(2), lambda < 1 ? (lambda >= 0.4 && lambda <= 0.9 ? st(true) : st(false, "outside 0.4–0.9")) : st(false)]);
+  chk.push(["Gap between ring pins", gap.toFixed(2) + " mm", gap >= 0.8 ? st(true) : gap > 0 ? st(false, "tight") : st(false)]);
+  chk.push(["Disc profile undercut", loop ? "profile loops" : "none", st(!loop)]);
+  chk.push(["Lobe depth (max − min radius)", (rmax - rmin).toFixed(2) + " mm", st(true)]);
+  if (p.on > 0) {
+    chk.push(["Output hole Ø", (2 * holeR).toFixed(2) + " mm", st(true)]);
+    chk.push(["Wall between output holes", isFinite(holeGap) ? holeGap.toFixed(2) + " mm" : "-", holeGap >= 1.2 ? st(true) : holeGap > 0 ? st(false, "thin") : st(false)]);
+    chk.push(["Wall: holes to bore / to lobes", holeIn.toFixed(2) + " / " + holeOut.toFixed(2) + " mm", holeIn >= 1.2 && holeOut >= 1.2 ? st(true) : holeIn > 0 && holeOut > 0 ? st(false, "thin") : st(false)]);
+  }
+  if (lambda >= 1) tips.push(`<span class="bad">E·N must be smaller than the pin circle radius.</span> Lower the eccentricity or use fewer pins.`);
+  else if (lambda > 0.9) tips.push(`<span class="warn">Sharp lobes:</span> a lower eccentricity gives rounder lobes that print cleaner.`);
+  else if (lambda < 0.4) tips.push(`<span class="warn">Shallow lobes:</span> under load the disc can ride over the pins. Raise the eccentricity.`);
+  if (loop) tips.push(`<span class="bad">The pins are too big for this curve.</span> Use thinner pins or a smaller eccentricity.`);
+  if (gap <= 0) tips.push(`<span class="bad">Ring pins overlap.</span> Grow the pin circle or use fewer, thinner pins.`);
+  tips.push(`Disc outline already includes ${p.clr.toFixed(2)} mm clearance per side. Ring pins: print them at ${(2 * p.Rr).toFixed(2)} mm, or use steel dowels / rollers for low friction.`);
+  tips.push(`Two discs 180° apart balance the wobble. Offset the second disc's cam by ${p.E.toFixed(2)} mm the other way.`);
+  tips.push("Test fit before printing a whole gearbox: print one disc and a ring of pins, turn it by hand, and print slower on the lobes (outer wall speed ≤ 40 mm/s).");
+  S = { p, P, lambda, holeR, loop, gap };
+  $("ratio").textContent = `${p.N - 1} : 1`;
+  $("ratiosub").innerHTML = `${p.N - 1} lobes · ${p.N} ring pins · output turns opposite to input · disc Ø ${(2 * rmax).toFixed(1)} mm`;
+  $("checks").innerHTML = chk.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join("");
+  $("tips").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+  $("status").textContent = "";
+  draw();
+  return S;
+}
+function draw() {
+  if (!S) return; const { p, P } = S, sc = 88 / (p.R + p.Rr + 1);
+  const a = phase, c = Math.cos, s = Math.sin;
+  // input angle a: disc centre orbits at E; disc rotates -a/(N-1) (fixed ring pins)
+  const cx = p.E * c(a), cy = p.E * s(a), rot = -a / (p.N - 1), cr = c(rot), sr = s(rot);
+  const tf = ([x, y]) => [(cx + x * cr - y * sr) * sc, -(cy + x * sr + y * cr) * sc];
+  const path = P.map((q, i) => (i ? "L" : "M") + tf(q).map((v) => v.toFixed(2)).join(" ")).join("") + "Z";
+  let g = `<circle cx="0" cy="0" r="${((p.R + p.Rr + 1.5) * sc).toFixed(2)}" fill="none" stroke="#22303f" stroke-width="1"/>`;
+  for (let k = 0; k < p.N; k++) { const t = (2 * Math.PI * k) / p.N; g += `<circle cx="${(p.R * c(t) * sc).toFixed(2)}" cy="${(-p.R * s(t) * sc).toFixed(2)}" r="${(p.Rr * sc).toFixed(2)}" fill="#3BE3FF" fill-opacity=".85"/>`; }
+  g += `<path d="${path}" fill="#FFB547" fill-opacity=".14" stroke="#FFB547" stroke-width="1.2"/>`;
+  for (let k = 0; k < p.on; k++) { const t = (2 * Math.PI * k) / p.on, [hx, hy] = tf([p.opc * c(t), p.opc * s(t)]);
+    g += `<circle cx="${hx.toFixed(2)}" cy="${hy.toFixed(2)}" r="${(S.holeR * sc).toFixed(2)}" fill="#0a0f16" stroke="#FFB547" stroke-width=".8"/>`;
+    g += `<circle cx="${(p.opc * c(t + rot) * sc).toFixed(2)}" cy="${(-p.opc * s(t + rot) * sc).toFixed(2)}" r="${(p.opr * sc).toFixed(2)}" fill="#4CF2A0" fill-opacity=".8"/>`; }
+  if (p.bore > 0) { const [bx, by] = tf([0, 0]); g += `<circle cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="${(p.bore * sc).toFixed(2)}" fill="#0a0f16" stroke="#FFB547" stroke-width=".8"/>`; }
+  const ia = a; g += `<line x1="0" y1="0" x2="${(14 * c(ia)).toFixed(2)}" y2="${(-14 * s(ia)).toFixed(2)}" stroke="#E9F1F7" stroke-width="1.6"/><circle r="2.2" fill="#E9F1F7"/>`;
+  g += `<text x="-96" y="96" fill="#8A97A8" font-size="7" font-family="Rajdhani, sans-serif">blue = ring pins · amber = disc · green = output pins · white = input</text>`;
+  $("pic").innerHTML = g;
+}
+function tick(t) { if (playing && S) { phase += Math.min(0.05, (t - last) / 1000) * 2.2; draw(); } last = t; requestAnimationFrame(tick); }
+function exportSVG() {
+  if (!S) return; const { p, P } = S, m = p.R + p.Rr + 2;
+  let body = `<path d="${P.map((q, i) => (i ? "L" : "M") + q[0].toFixed(4) + " " + (-q[1]).toFixed(4)).join("")}Z" fill="none" stroke="#000" stroke-width="0.1"/>`;
+  for (let k = 0; k < p.on; k++) { const t = (2 * Math.PI * k) / p.on; body += `<circle cx="${(p.opc * Math.cos(t)).toFixed(4)}" cy="${(-p.opc * Math.sin(t)).toFixed(4)}" r="${S.holeR.toFixed(4)}" fill="none" stroke="#000" stroke-width="0.1"/>`; }
+  if (p.bore > 0) body += `<circle cx="0" cy="0" r="${(p.bore + p.clr).toFixed(4)}" fill="none" stroke="#000" stroke-width="0.1"/>`;
+  save(`<?xml version="1.0" encoding="UTF-8"?>\n<!-- Kenevec Cycloidal Drive Designer: ${p.N - 1}:1 disc, units mm -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${2 * m}mm" height="${2 * m}mm" viewBox="${-m} ${-m} ${2 * m} ${2 * m}">${body}</svg>`, "image/svg+xml", `cycloidal-disc-${p.N - 1}to1.svg`);
+}
+function exportDXF() {
+  if (!S) return; const { p, P } = S, L = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
+  L.push("0", "POLYLINE", "8", "DISC", "66", "1", "70", "1", "10", "0", "20", "0", "30", "0");
+  P.forEach((q) => L.push("0", "VERTEX", "8", "DISC", "10", q[0].toFixed(5), "20", q[1].toFixed(5), "30", "0"));
+  L.push("0", "SEQEND", "8", "DISC");
+  const circ = (x, y, r, layer) => L.push("0", "CIRCLE", "8", layer, "10", x.toFixed(5), "20", y.toFixed(5), "30", "0", "40", r.toFixed(5));
+  for (let k = 0; k < p.on; k++) { const t = (2 * Math.PI * k) / p.on; circ(p.opc * Math.cos(t), p.opc * Math.sin(t), S.holeR, "OUTPUT_HOLES"); }
+  if (p.bore > 0) circ(0, 0, p.bore + p.clr, "BORE");
+  for (let k = 0; k < p.N; k++) { const t = (2 * Math.PI * k) / p.N; circ(p.R * Math.cos(t), p.R * Math.sin(t), p.Rr, "RING_PINS_REF"); }
+  L.push("0", "ENDSEC", "0", "EOF");
+  save(L.join("\r\n") + "\r\n", "application/dxf", `cycloidal-disc-${p.N - 1}to1.dxf`);
+}
+function save(txt, type, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); $("status").textContent = `Saved ${name}.`; }
+["n", "pcd", "pd", "e", "on", "opd", "opc", "bore", "clr", "res"].forEach((id) => $(id).addEventListener("input", compute));
+$("svg").addEventListener("click", exportSVG);
+$("dxf").addEventListener("click", exportDXF);
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "PAUSE" : "PLAY"; $("play").setAttribute("aria-pressed", String(playing)); });
+$("copy").addEventListener("click", async () => { if (!S) return; const p = S.p;
+  const txt = `Cycloidal drive ${p.N - 1}:1 | ${p.N} ring pins Ø${(2 * p.Rr).toFixed(2)} on Ø${(2 * p.R).toFixed(1)} | e=${p.E} mm (E·N/R ${S.lambda.toFixed(2)}) | ${p.on} output pins Ø${(2 * p.opr).toFixed(2)} on Ø${(2 * p.opc).toFixed(1)}, holes Ø${(2 * S.holeR).toFixed(2)} | clearance ${p.clr} mm`;
+  try { await navigator.clipboard.writeText(txt); $("status").textContent = "Copied."; } catch (_) { $("status").textContent = txt; } });
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; $("play").textContent = "PLAY"; $("play").setAttribute("aria-pressed", "false"); }
+compute(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
