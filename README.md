@@ -16,6 +16,7 @@
 | <img src="docs/img/bed-mesh-heatmap.gif" width="300"> | **[Bed Mesh Heatmap](https://keneveclabs.github.io/maker-tools/bed-mesh-heatmap.html)** | Paste the mesh from Klipper (`BED_MESH_OUTPUT`) or Marlin (`G29 T` / `M420 V`). See where the bed is high and low as a heatmap plus a 3D view, and get plain advice: which corner screw to turn, which way, and by how much. |
 | <img src="docs/img/filament-drying-guide.gif" width="300"> | **[Filament Drying Guide](https://keneveclabs.github.io/maker-tools/filament-drying-guide.html)** | Pick a material, your room humidity and how long the spool has been out. You get a straight answer on whether to dry it, plus the dryer temperature and time, based on Prusa's and Bambu Lab's published tables. |
 | <img src="docs/img/fit-calculator.gif" width="300"> | **[Tolerance & Fit Calculator](https://keneveclabs.github.io/maker-tools/fit-calculator.html)** | Press, snug, slip, running, print-in-place or bearing fits. Enter a size and get the exact hole or shaft to model, adjusted for nozzle, layer height, material and your printer's offset. |
+| <img src="docs/cycloidal-drive-designer-1.png" width="300"> | **[Cycloidal Drive Designer](https://keneveclabs.github.io/maker-tools/cycloidal-drive-designer.html)** | New. Pick the ring pin count, pin circle, pin size and eccentricity. Get the reduction ratio, checks for undercut and crowded pins, an animated preview, and the disc outline (with output holes and bore) as SVG or DXF. Browser only for now. |
 | <img src="docs/img/spool-estimator.gif" width="300"> | **[Filament Spool Estimator](https://keneveclabs.github.io/maker-tools/spool-estimator.html)** | Weigh the spool on a kitchen scale and pick the spool type. It tells you grams and metres left, and whether that's enough for your next print. |
 | <img src="docs/img/print-seller-price-1.png" width="300"> | **[Print Seller Price](https://keneveclabs.github.io/maker-tools/print-seller-price.html)** | New in v1.1. Enter grams and print time from your slicer, pick where you sell (Etsy, eBay, Payhip, direct) and your target margin. You get the price to charge and the profit per sale after filament, power, failed prints, packaging and fees. |
 
@@ -49,6 +50,7 @@ These Lite tools are free forever under the MIT licence. **Kenevec Maker Toolkit
 | Fit Calculator: all fit types | ✅ | ✅ |
 | Gear Train Finder: 1-2 stages, top 10, copy | ✅ | ✅ + 3 stages, CSV, history |
 | Calibration wizard (learns your printer's offset), exportable fit table | | ✅ |
+| Cycloidal Drive Designer: ratio, checks, preview, SVG + DXF | ✅ | ✅ |
 | Spool Estimator: grams/metres left | ✅ | ✅ |
 | Spool inventory, low-filament alerts, cost per print job | | ✅ |
 | Print Seller Price: price + profit for one platform | ✅ | ✅ |
