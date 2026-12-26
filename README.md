@@ -9,6 +9,17 @@
 
 ---
 
+## Standalone Pro utilities
+
+For makers who need a deeper workflow than the free calculators, we now offer two independent offline tools.
+
+| Tool | What it adds |
+|---|---|
+| **[Print Pricing Pro v2 — $9](https://payhip.com/b/EB7nt)** | Multi-unit batch estimates, quantity discounts, saved fee profiles, quote comparisons, CSV export, and an editable Excel workbook. |
+| **[FitLab Pro — $9](https://payhip.com/b/fdaGg)** | Multi-point measured hole/shaft calibration, clearance risk estimates, batch planning, and exportable fit reports. Experimental calibration STLs are digitally checked, not physically print-tested. |
+
+Both are separate commercial downloads; the free tools in this repository remain MIT-licensed and unchanged. See the product pages for screenshots and complete feature details. Pricing results are estimates, and all planned fits require real-world verification for non-safety-critical workshop use.
+
 ## The tools
 
 | | Tool | What it does |
