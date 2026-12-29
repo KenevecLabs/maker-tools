@@ -123,14 +123,15 @@ function calc() {
   const smallHole = d < 12 ? 0.10 * (12 - d) / 10 : 0;
   const sag = horiz ? 0.06 + lh * 0.25 : 0;
   const shrink = (m.shrink || 0) * d;
-  const comp = smallHole + sag + shrink + cal;
+  // shrink makes a hole print small (add it) and a shaft print small (so the model must be bigger, not smaller)
+  const comp = smallHole + sag + cal + (mode === "hole" ? shrink : -shrink);
   let out, sub;
   if (mode === "hole") { out = d + c + comp; sub = `for a ${f2(d)} mm shaft · ${F.n.toLowerCase()} fit in ${m.n}`; $("rk").textContent = "Model the hole at"; }
   else { out = d - c - comp; sub = `for a ${f2(d)} mm hole · ${F.n.toLowerCase()} fit in ${m.n}`; $("rk").textContent = "Model the shaft at"; }
   $("out").textContent = f2(out) + " mm"; $("outsub").textContent = sub;
   $("side").textContent = f2(c / 2) + " mm"; $("tot").textContent = f2(c) + " mm"; $("fitn").textContent = F.n;
   const tips = [];
-  if (comp > 0.005) tips.push(`Includes ${f2(comp)} mm of compensation (${[smallHole && "small-hole shrink", sag && "horizontal-hole sag", shrink && "material shrink", cal && "your offset"].filter(Boolean).join(", ")}).`);
+  if (Math.abs(comp) > 0.005) tips.push(`Includes ${f2(Math.abs(comp))} mm of compensation (${[smallHole && "small-hole shrink", sag && "horizontal-hole sag", shrink && "material shrink", cal && "your offset"].filter(Boolean).join(", ")}).`);
   if (horiz) tips.push("Horizontal hole: model it as a teardrop (45° peak) so it prints round without supports.");
   if (F.k === "press") tips.push("Press fits: add a 0.5 mm × 45° chamfer at the entry and use 3+ walls around the hole.");
   if (F.k === "run") tips.push("Running fits: a drop of PTFE or silicone grease beats a looser gap.");
